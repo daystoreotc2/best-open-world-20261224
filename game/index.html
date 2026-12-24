@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurelia Wilds — a complete open-world adventure</title>
+<meta name="description" content="Light the three shrines and climb the summit. Aurelia Wilds is a complete offline open-world adventure in two files: seven biomes, a living village, wildlife AI, wolves at dusk, a day/night cycle with rain, sword combat, sun-shard collectibles, a quest chain, minimap and a bot hero who can finish the whole story.">
+<style>
+  :root { --ink:#12202e; --panel:#1b3049; --gold:#ffce6e; --cream:#fff6e0;
+          --sky:#b8dcff; --leaf:#8fe6a8; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; color:var(--cream);
+    font-family:"Trebuchet MS", Verdana, system-ui, sans-serif;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #2c5a6e 0%, transparent 60%),
+      radial-gradient(760px 420px at 88% 108%, #5a4a1e 0%, transparent 55%),
+      linear-gradient(180deg, #16324a 0%, #0c1c2c 100%);
+    display:flex; flex-direction:column; align-items:center;
+    padding:24px 16px 42px; }
+  header { text-align:center; max-width:960px; }
+  h1 { margin:0; font-size:clamp(30px,4.8vw,48px); letter-spacing:.05em;
+    text-transform:uppercase;
+    background:linear-gradient(180deg,#ffeeb8,var(--gold) 55%,#f09a4e);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 3px 14px rgba(255,190,90,.35)); }
+  .tagline { margin:8px 0 18px; color:var(--sky); font-size:16px; }
+  .tagline b { color:var(--cream); }
+  .frame { width:min(960px,100%); padding:10px; border-radius:16px;
+    background:linear-gradient(160deg,#2a4a66,#122638 55%,#1d3a2e);
+    box-shadow:0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14); }
+  canvas { display:block; width:100%; height:auto; border-radius:9px;
+    background:#68b05c; touch-action:none; }
+  #status { margin:14px 4px 2px; text-align:center; color:var(--sky);
+    font-size:15px; min-height:1.4em; }
+  .controls { display:flex; gap:18px; flex-wrap:wrap; justify-content:center;
+    margin-top:14px; color:#cfe6f7; font-size:14px; }
+  .controls b { color:var(--gold); font-weight:700; }
+  .touch { display:none; width:min(960px,100%); margin-top:16px;
+    justify-content:space-between; align-items:flex-end; }
+  #joy { width:132px; height:132px; border-radius:50%;
+    border:2px solid rgba(255,246,224,.35);
+    background:radial-gradient(circle at 50% 50%, rgba(255,246,224,.16) 0 26%, rgba(255,246,224,.05) 27% 100%);
+    touch-action:none; }
+  .buttons { display:flex; gap:12px; }
+  .buttons button { width:76px; height:76px; border-radius:50%; border:2px solid
+    rgba(255,246,224,.35); background:rgba(27,48,73,.75); color:var(--cream);
+    font:700 13px "Trebuchet MS",Verdana,sans-serif; touch-action:none; }
+  .buttons button:active { background:rgba(255,206,110,.45); }
+  @media (pointer:coarse) { .touch { display:flex; } }
+  section { max-width:960px; width:100%; margin-top:30px; line-height:1.65;
+    color:#dcecf8; }
+  section h2 { color:var(--gold); letter-spacing:.04em; margin:26px 0 8px; }
+  section li { margin:5px 0; }
+  code { background:rgba(255,246,224,.12); padding:1px 6px; border-radius:5px;
+    color:var(--cream); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aurelia Wilds</h1>
+  <p class="tagline">The three shrines have gone dark. <b>Gather moonherb,
+  wake the flames, drive off the wolf pack</b> — then climb the snowy
+  summit and bring back the dawn.</p>
+</header>
+<div class="frame">
+  <canvas id="game" width="960" height="540"></canvas>
+  <p id="status">Loading the wilds…</p>
+</div>
+<div class="touch">
+  <div id="joy" aria-label="Move joystick"></div>
+  <div class="buttons">
+    <button id="btn-run" type="button">RUN</button>
+    <button id="btn-talk" type="button">TALK</button>
+    <button id="btn-sword" type="button">SWORD</button>
+  </div>
+</div>
+<div class="controls">
+  <span><b>WASD / arrows</b> explore</span>
+  <span><b>Shift</b> sprint</span>
+  <span><b>Space</b> sword</span>
+  <span><b>E</b> talk / light shrine</span>
+  <span><b>B</b> bot hero</span>
+  <span><b>P</b> pause</span>
+  <span><b>M</b> sound</span>
+</div>
+<section>
+  <h2>One world, seven biomes</h2>
+  <p>A seeded 3200×2400 world generated from two noise fields bent around
+  its landmarks: a lake basin in the south-west, pinewood and flower
+  meadows through the middle, the Sunscar Desert in the south-east,
+  highlands rising to a snow summit in the north-east, and a nine-house
+  village on a green shore where Elder Mira, Tomas the smith, Pip, Sana
+  the fisher and Old Bram the bard wander, chat and remember what they
+  told you. Paths are carved village→shrines→summit, so the map reads
+  like a place people actually travel.</p>
+  <h2>The quest chain</h2>
+  <ul>
+    <li><b>Speak with Elder Mira</b> by the well.</li>
+    <li><b>Gather 5 moonherb</b> from the west meadows.</li>
+    <li><b>Light the three shrines</b> — Ember, Tide and Gale braziers.</li>
+    <li><b>Drive off the wolf pack</b> hunting the highland road; they
+    circle, lunge, and bite harder after dusk.</li>
+    <li><b>Collect 8 of Pip's 12 sun shards</b>, hidden across every biome.</li>
+    <li><b>Climb to the summit altar</b> for the Dawn of Aurelia and a
+    1–3 star verdict.</li>
+  </ul>
+  <h2>Alive while you wander</h2>
+  <ul>
+    <li>Rabbits bolt, deer startle, foxes slip sideways, wolves hunt —
+    real per-creature AI, not decorations.</li>
+    <li>A full day/night cycle with dawn gold, dusk ember, indigo nights,
+    fireflies, lit village windows and passing rain.</li>
+    <li>Hearts, stamina, coins, a live minimap with quest marker and
+    clock, compass, biome discovery toasts and an objective arrow.</li>
+    <li>Press <code>B</code> and the bot hero plays the entire story with
+    A* pathfinding — the same bot the test suite uses to prove the game
+    can be finished.</li>
+  </ul>
+  <p>Zero assets, zero libraries, zero network: every tree, house,
+  creature, cloud-shadow and letter is generated procedurally in
+  <code>game.js</code>. Open this file in any browser, or run
+  <code>node main.ts --serve</code>.</p>
+</section>
+<script src="game.js"></script>
+</body>
+</html>
